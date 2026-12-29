@@ -1,21 +1,38 @@
-import type { Movie } from "../../types/movie";
-import { MovieCard } from "../MovieCard/MovieCard";
+import type { Movie } from "@/types/movie";
 import styles from "./MovieGrid.module.css";
 
-interface MovieGridProps {
+type MovieGridProps = {
   movies: Movie[];
   onSelect: (movie: Movie) => void;
-}
+};
 
 export function MovieGrid({ movies, onSelect }: MovieGridProps) {
+  if (movies.length === 0) {
+    return null;
+  }
+
   return (
     <ul className={styles.grid}>
       {movies.map((movie) => (
-        <MovieCard
-          key={movie.id}
-          movie={movie}
-          onSelect={onSelect}
-        />
+        <li key={movie.id}>
+          <button
+            className={styles.card}
+            type="button"
+            onClick={() => onSelect(movie)}
+          >
+            {movie.poster_path ? (
+              <img
+                className={styles.image}
+                src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                alt={movie.title}
+                loading="lazy"
+              />
+            ) : (
+              <div className={styles.placeholder}>No poster</div>
+            )}
+            <h2 className={styles.title}>{movie.title}</h2>
+          </button>
+        </li>
       ))}
     </ul>
   );
