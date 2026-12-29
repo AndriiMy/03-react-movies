@@ -1,4 +1,5 @@
 import { useEffect, useId } from "react";
+import type { MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { Movie } from "@/types/movie";
@@ -35,7 +36,7 @@ export function MovieModal({ movie, onClose }: MovieModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        onClick={(event) => event.stopPropagation()}
+        onClick={(event: MouseEvent<HTMLDivElement>) => event.stopPropagation()}
       >
         <button
           className={styles.closeButton}
