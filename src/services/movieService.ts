@@ -1,26 +1,24 @@
-import type { MoviesResponse } from "../types/movie";
+import type { Movie } from "@/types/movie";
 
-const BASE_URL = "https://api.themoviedb.org/3";
+type MoviesResponse = {
+  results: Movie[];
+};
 
-const token = import.meta.env.VITE_TMDB_TOKEN;
-
-export async function fetchMovies(
-  query: string,
-  page: number = 1
-): Promise<MoviesResponse> {
+export async function fetchMovies(query: string): Promise<Movie[]> {
+  const params = new URLSearchParams({ query });
   const response = await fetch(
-    `${BASE_URL}/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
+    `https://api.themoviedb.org/3/search/movie?${params}`,
     {
       headers: {
-        Authorization: `Bearer ${token}`,
-        accept: "application/json",
+        Authorization: `Bearer ${import.meta.env.VITE_TMDB_TOKEN}`,
       },
-    }
+    },
   );
 
   if (!response.ok) {
     throw new Error("Не удалось загрузить фильмы");
   }
 
-  return (await response.json()) as MoviesResponse;
+  const data = (await response.json()) as MoviesResponse;
+  return data.results;
 }
