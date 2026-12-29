@@ -1,40 +1,48 @@
-import { useId } from "react";
+import { toast } from "sonner";
 import styles from "./SearchBar.module.css";
 
-interface SearchBarProps {
+type SearchBarProps = {
   onSubmit: (query: string) => void;
-}
+};
 
 export function SearchBar({ onSubmit }: SearchBarProps) {
-  const inputId = useId();
+  function handleFormSubmit(formData: FormData) {
+    const query = formData.get("query");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    if (typeof query !== "string" || !query.trim()) {
+      toast.error("Please enter your search query.");
+      return;
+    }
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const query = formData.get("query") as string;
-
-    if (!query.trim()) return;
-
-    onSubmit(query);
-    form.reset();
+    onSubmit(query.trim());
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <input
-        className={styles.input}
-        type="text"
-        name="query"
-        id={inputId}
-        placeholder="Search movies..."
-        autoComplete="off"
-      />
+    <header className={styles.header}>
+      <div className={styles.container}>
+        <a
+          className={styles.link}
+          href="https://www.themoviedb.org/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          The Movie Database
+        </a>
 
-      <button className={styles.button} type="submit">
-        Search
-      </button>
-    </form>
+        <form className={styles.form} action={handleFormSubmit}>
+          <input
+            className={styles.input}
+            type="text"
+            name="query"
+            placeholder="Search movies..."
+            autoComplete="off"
+            autoFocus
+          />
+          <button className={styles.button} type="submit">
+            Search
+          </button>
+        </form>
+      </div>
+    </header>
   );
 }
