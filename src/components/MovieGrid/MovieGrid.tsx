@@ -14,13 +14,12 @@ export function MovieGrid({ movies, onSelect }: MovieGridProps) {
   return (
     <ul className={styles.grid}>
       {movies.map((movie) => (
-        <li key={movie.id}>
-          <button
-            className={styles.card}
-            type="button"
-            onClick={() => onSelect(movie)}
-          >
-            {movie.poster_path ? (
+        <li
+          key={movie.id}
+          className={styles.card}
+          onClick={() => onSelect(movie)}
+        >
+          {movie.poster_path ? (
               <img
                 className={styles.image}
                 src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
@@ -29,9 +28,8 @@ export function MovieGrid({ movies, onSelect }: MovieGridProps) {
               />
             ) : (
               <div className={styles.placeholder}>No poster</div>
-            )}
-            <h2 className={styles.title}>{movie.title}</h2>
-          </button>
+          )}
+          <h2 className={styles.title}>{movie.title}</h2>
         </li>
       ))}
     </ul>
