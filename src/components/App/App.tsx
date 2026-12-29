@@ -1,102 +1,51 @@
-
 import { useState } from "react";
+import { Toaster, toast } from "sonner";
+import { ErrorMessage } from "@/components/ErrorMessage/ErrorMessage";
+import { Loader } from "@/components/Loader/Loader";
+import { MovieGrid } from "@/components/MovieGrid/MovieGrid";
+import { MovieModal } from "@/components/MovieModal/MovieModal";
+import { SearchBar } from "@/components/SearchBar/SearchBar";
+import { fetchMovies } from "@/services/movieService";
+import type { Movie } from "@/types/movie";
 import styles from "./App.module.css";
-
-import { SearchBar } from "../SearchBar/SearchBar";
-import { MovieGrid } from "../MovieGrid/MovieGrid";
-import { MovieModal } from "../MovieModal/MovieModal";
-
-import { fetchMovies } from "../../services/movieService";
-import type { Movie } from "../../types/movie";
 
 export function App() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
 
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [query, setQuery] = useState("");
+  async function searchMovies(query: string) {
+    setIsLoading(true);
+    setIsError(false);
+    setMovies([]);
+    setSelectedMovie(null);
 
-  async function handleSearch(searchQuery: string, pageNumber = 1) {
     try {
-      setLoading(true);
-      setError(null);
-      setSelectedMovie(null);
+      const results = await fetchMovies(query);
+      setMovies(results);
 
-      const data = await fetchMovies(searchQuery, pageNumber);
-
-      setMovies(data.results);
-      setPage(data.page);
-      setTotalPages(Math.min(data.total_pages, 500));
-      setQuery(searchQuery);
+      if (results.length === 0) {
+        toast.error("No movies found for your request.");
+      }
     } catch {
-      setError("Не удалось загрузить фильмы. Попробуй ещё раз.");
-      setMovies([]);
+      setIsError(true);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
-  }
-
-  function handlePageChange(newPage: number) {
-    if (newPage < 1 || newPage > totalPages || loading) {
-      return;
-    }
-
-    handleSearch(query, newPage);
   }
 
   return (
     <div className={styles.app}>
-      <h1>React Movies</h1>
+      <SearchBar onSubmit={searchMovies} />
 
-      <SearchBar onSubmit={(searchQuery) => handleSearch(searchQuery)} />
-
-      {loading && (
-        <div
-          className={styles.loader}
-          role="status"
-          aria-label="Загрузка фильмов"
-        />
-      )}
-
-      {error && <p>{error}</p>}
-
-      {!loading && !error && movies.length === 0 && (
-        <p>Фильмы не найдены. Попробуй другой запрос.</p>
-      )}
-
-      {!loading && movies.length > 0 && (
-        <>
-          <MovieGrid
-            movies={movies}
-            onSelect={setSelectedMovie}
-          />
-
-          <div className={styles.pagination}>
-            <button
-              type="button"
-              disabled={page === 1}
-              onClick={() => handlePageChange(page - 1)}
-            >
-              Назад
-            </button>
-
-            <span>
-              Страница {page} из {totalPages}
-            </span>
-
-            <button
-              type="button"
-              disabled={page === totalPages}
-              onClick={() => handlePageChange(page + 1)}
-            >
-              Далее
-            </button>
-          </div>
-        </>
-      )}
+      <main className={styles.container}>
+        {isLoading && <Loader />}
+        {isError && <ErrorMessage />}
+        {!isLoading && !isError && (
+          <MovieGrid movies={movies} onSelect={setSelectedMovie} />
+        )}
+      </main>
 
       {selectedMovie && (
         <MovieModal
@@ -104,6 +53,8 @@ export function App() {
           onClose={() => setSelectedMovie(null)}
         />
       )}
+
+      <Toaster />
     </div>
   );
 }
