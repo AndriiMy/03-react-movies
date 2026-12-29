@@ -5,10 +5,11 @@ const BASE_URL = "https://api.themoviedb.org/3";
 const token = import.meta.env.VITE_TMDB_TOKEN;
 
 export async function fetchMovies(
-  query: string
+  query: string,
+  page: number = 1
 ): Promise<MoviesResponse> {
   const response = await fetch(
-    `${BASE_URL}/search/movie?query=${encodeURIComponent(query)}`,
+    `${BASE_URL}/search/movie?query=${encodeURIComponent(query)}&page=${page}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
