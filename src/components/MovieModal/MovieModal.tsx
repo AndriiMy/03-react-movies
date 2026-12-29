@@ -1,16 +1,16 @@
-import { useEffect } from "react";
-import type { Movie } from "../../types/movie";
+import { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import type { Movie } from "@/types/movie";
 import styles from "./MovieModal.module.css";
 
-interface MovieModalProps {
+type MovieModalProps = {
   movie: Movie;
   onClose: () => void;
-}
+};
 
 export function MovieModal({ movie, onClose }: MovieModalProps) {
-  const imageUrl = movie.poster_path
-    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-    : null;
+  const titleId = useId();
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -28,45 +28,46 @@ export function MovieModal({ movie, onClose }: MovieModalProps) {
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className={styles.backdrop} onClick={onClose}>
       <div
         className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
       >
         <button
           className={styles.closeButton}
           type="button"
           onClick={onClose}
-          aria-label="Close modal"
+          aria-label="Close"
         >
-          ×
+          <X size={20} />
         </button>
 
-        {imageUrl && (
+        {movie.backdrop_path && (
           <img
             className={styles.image}
-            src={imageUrl}
+            src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
             alt={movie.title}
           />
         )}
 
         <div className={styles.content}>
-          <h2>{movie.title}</h2>
-
+          <h2 className={styles.title} id={titleId}>
+            {movie.title}
+          </h2>
+          <p className={styles.overview}>{movie.overview}</p>
           <p>
-            <strong>Дата выхода:</strong>{" "}
-            {movie.release_date || "Не указана"}
+            <strong>Release Date:</strong> {movie.release_date}
           </p>
-
           <p>
-            <strong>Рейтинг:</strong>{" "}
-            {movie.vote_average.toFixed(1)}
+            <strong>Rating:</strong> {movie.vote_average.toFixed(1)}/10
           </p>
-
-          <p>{movie.overview || "Описание отсутствует."}</p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
